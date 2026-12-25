@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>هدية من محمود 💗</title>
+<meta name="claude:search" content="An animated pink gift page in Arabic. The visitor enters a passcode, answers a playful question, then sees a heart made of I love you in many languages, with sound.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Baloo Bhaijaan 2',Tahoma,sans-serif;min-height:100vh;overflow:hidden;color:#fff;text-align:center;
+background:linear-gradient(135deg,#ff9cc4,#ff5c9d,#e2559f,#ff8fab);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.float{position:fixed;bottom:-50px;animation:up linear infinite;pointer-events:none;opacity:.7}
+@keyframes up{to{transform:translateY(-115vh) rotate(360deg)}}
+.page{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:20px;transition:opacity .7s,transform .7s}
+.gone{opacity:0;transform:scale(.6);pointer-events:none;visibility:hidden}
+.gift{font-size:90px;animation:shake 2s infinite}
+@keyframes shake{0%,60%,100%{transform:none}70%{transform:rotate(-12deg) scale(1.15)}80%{transform:rotate(12deg) scale(1.15)}}
+h1{font-size:clamp(26px,6vw,44px);text-shadow:0 3px 14px #a0004f66}
+.btns{display:flex;flex-direction:column;align-items:center;gap:18px;flex-wrap:wrap;justify-content:center}
+button{min-height:54px;font:800 22px 'Baloo Bhaijaan 2',Tahoma,sans-serif;border:0;border-radius:50px;padding:12px 32px;cursor:pointer;box-shadow:0 8px 22px #8a004455;transition:transform .2s}
+button:active{transform:scale(.93)}
+#yes{background:#fff;color:#e0246f;animation:beat 1.3s infinite}
+@keyframes beat{15%{transform:scale(1.1)}30%{transform:scale(1)}45%{transform:scale(1.07)}}
+#no{background:#a8205f;color:#fff}
+#no.run{position:fixed;z-index:5;transition:left .35s cubic-bezier(.3,1.5,.5,1),top .35s cubic-bezier(.3,1.5,.5,1)}
+#count{background:#ffffff33;border-radius:30px;padding:6px 20px;font-size:18px}
+#love{visibility:hidden;opacity:0;transition:opacity .8s;background:radial-gradient(circle,#c22a72,#5c0a3c);perspective:900px}
+#love.on{visibility:visible;opacity:1}
+#cv{position:absolute;inset:0;width:100%;height:100%;will-change:transform}
+#cv.sway{animation:sway 8s ease-in-out infinite}
+@keyframes sway{25%{transform:rotateY(13deg)}75%{transform:rotateY(-13deg)}}
+#lock{z-index:8;background:linear-gradient(135deg,#ff9cc4,#e2559f);gap:18px}
+#dots{font-size:34px;letter-spacing:10px;direction:ltr}
+#pad{display:grid;grid-template-columns:repeat(3,70px);gap:14px;direction:ltr}
+#pad button{width:70px;height:70px;padding:0;background:#fff;color:#e0246f}
+.bad{animation:bad .4s}
+@keyframes bad{25%{transform:translateX(-14px)}75%{transform:translateX(14px)}}
+#snd{position:fixed;z-index:9;top:calc(10px + env(safe-area-inset-top));left:12px;padding:6px 12px;background:#ffffff40;box-shadow:none;font-size:20px}
+.pop{animation:pop .4s}
+@keyframes pop{40%{transform:scale(1.35)}}
+#pick{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:0;right:0;font-size:30px;text-shadow:0 0 12px #ff9ccc}
+@media(prefers-reduced-motion:reduce){#cv.sway,.float{animation:none}}
+</style>
+</head>
+<body>
+<button id="snd" aria-label="الصوت">🔊</button>
+<div class="page" id="lock"><h1>اكتبي كلمة السر 🔐</h1><div id="dots">○○○○</div><div id="pad"></div></div>
+<main class="page gone" id="ask">
+  <div class="gift">🎁</div>
+  <h1>هي هدية من محمود<br>حابة تشوفيها؟</h1>
+  <div class="btns"><button id="yes">موافق 💖</button><button id="no">لا ما بدي انقلع 🙄</button></div>
+  <div id="count">ضل <b id="n">11</b> كبسة</div>
+</main>
+<section class="page" id="love">
+  <canvas id="cv"></canvas>
+  <div id="pick">اكبسي على أي كلمة 💗</div>
+</section>
+<script>
+const $=id=>document.getElementById(id), R=Math.random;
+for(let i=0;i<16;i++){const s=document.createElement('span');s.className='float';s.textContent=['💗','💕','🌸','✨','💖'][i%5];
+s.style.cssText=`left:${R()*100}vw;font-size:${14+R()*24}px;animation-duration:${6+R()*9}s;animation-delay:${-R()*12}s`;document.body.append(s)}
+
+let ac,out,muted=false;
+function audio(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=muted?0:1;out.connect(ac.destination)}ac.resume()}
+function tone(f,d=0,len=.3,vol=.15,type='sine',to){
+  const t=ac.currentTime+d,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+len);
+  g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+len);
+  o.connect(g).connect(out);o.start(t);o.stop(t+len+.05)
+}
+$('snd').onclick=()=>{muted=!muted;audio();out.gain.value=muted?0:1;$('snd').textContent=muted?'🔇':'🔊'};
+function music(){
+  const n=[523,659,784,988,880,784,659,698,880,1047,988,784,659,587,659,784];
+  let i=0;setInterval(()=>{if(document.hidden)return;tone(n[i%16],0,1.1,.07,'triangle');if(i%4===0)tone(n[i%16]/4,0,1.8,.08);i++},420)
+}
+let code='';
+[1,2,3,4,5,6,7,8,9,'',0,'⌫'].forEach(k=>{
+  const b=document.createElement('button');b.textContent=k;if(k==='')b.style.visibility='hidden';
+  b.onclick=()=>{
+    audio();tone(600+(+k||0)*60,0,.15,.12);
+    code=k==='⌫'?code.slice(0,-1):(code+k).slice(0,4);
+    $('dots').textContent='●'.repeat(code.length)+'○'.repeat(4-code.length);
+    if(code.length<4)return;
+    if(code==='4915'){$('lock').classList.add('gone');$('ask').classList.remove('gone');return}
+    const d=$('dots');d.classList.remove('bad');d.offsetWidth;d.classList.add('bad');code='';
+    setTimeout(()=>{if(!code)d.textContent='○○○○'},400);
+  };
+  $('pad').append(b);
+});
+let left=11;
+$('no').onclick=()=>{
+  const b=$('no');
+  audio();tone(260+(11-left)*60,0,.25,.2,'square',900+(11-left)*60);
+  navigator.vibrate?.(35);
+  const c=$('count');c.classList.remove('pop');c.offsetWidth;c.classList.add('pop');
+  $('n').textContent=--left;
+  if(!left){b.remove();$('count').textContent='ما ضل إلا توافقي 😌💗';return}
+  if(!b.classList.contains('run')){const r=b.getBoundingClientRect();b.classList.add('run');b.style.left=r.left+'px';b.style.top=r.top+'px';document.body.append(b);b.offsetWidth}
+  const y=$('yes').getBoundingClientRect();let x,t,k=0;
+  do{x=10+R()*(innerWidth-b.offsetWidth-20);t=10+R()*(innerHeight-b.offsetHeight-20)}
+  while(k++<60&&x<y.right+10&&x+b.offsetWidth>y.left-10&&t<y.bottom+10&&t+b.offsetHeight>y.top-10);
+  b.style.left=x+'px';b.style.top=t+'px';
+};
+
+const words=`I love you|Je t’aime|Te amo|Te quiero|Ti amo|Ich liebe dich|Ik hou van jou|Eu te amo|Amo-te|T’estimo|Maite zaitut|Quérote|Jeg elsker dig|Jag älskar dig|Jeg elsker deg|Ég elska þig|Minä rakastan sinua|Ma armastan sind|Es tevi mīlu|Aš tave myliu|Kocham cię|Miluji tě|Ľúbim ťa|Ljubim te|Volim te|Те сакам|Обичам те|Я тебя люблю|Я тебе кохаю|Я цябе кахаю|Волим те|Te iubesc|Szeretlek|Të dua|Σ’ αγαπώ|Seni seviyorum|Səni sevirəm|Men seni sevaman|Мен сені сүйемін|Мен сени сүйөм|Ман туро дӯст медорам|Би чамд хайртай|دوستت دارم|زه تا سره مینه لرم|مجھے تم سے محبت ہے|אני אוהב אותך|איך האָב דיך ליב|Ez te hez dikim|Ես քեզ սիրում եմ|მიყვარხარ|मैं तुमसे प्यार करता हूँ|আমি তোমাকে ভালোবাসি|ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ|હું તને પ્રેમ કરું છું|मी तुझ्यावर प्रेम करतो|म तिमीलाई माया गर्छु|நான் உன்னை காதலிக்கிறேன்|నేను నిన్ను ప్రేమిస్తున్నాను|ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ|ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു|මම ඔයාට ආදරෙයි|我爱你|我愛你|我鍾意你|愛してる|사랑해|ฉันรักคุณ|ຂ້ອຍຮັກເຈົ້າ|ខ្ញុំស្រលាញ់អ្នក|ချစ်တယ်|Anh yêu em|Aku cinta kamu|Saya cintakan awak|Mahal kita|Gihigugma tika|Kaluguran daka|Ay-ayatenka|Aku tresna sliramu|Abdi bogoh ka anjeun|Aloha au iā ʻoe|Ou te alofa ia te oe|ʻOku ou ʻofa atu|Kei te aroha au ki a koe|Au domoni iko|Ua here vau ia oe|Nakupenda|Ina son ka|Mo nífẹ̀ẹ́ rẹ|A hụrụ m gị n’anya|Ngiyakuthanda|Ndiyakuthanda|Ek is lief vir jou|Ke a go rata|Ke a u rata|Ndinokuda|Ndimakukonda|Ndagukunda|Nkwagala|Nalingi yo|እወድሃለሁ|Waan ku jeclahay|Sin jaalladha|Tiako ianao|Mwen renmen ou|Mi amas vin|Te amo valde|Rwy’n dy garu di|Is breá liom thú|Tha gaol agam ort|Me a gar ac’hanout|Inħobbok|Rohayhu|Munay sullayki|Nimitztlazohtla|Ayóó anííníshní|Asavakkit|Ich han dich gään|Ech hunn dech gär|Ik hâld fan dy|Ti vuei ben|T’amu`.split('|');
+
+function build(){
+  const cv=$('cv'),g=cv.getContext('2d'),vw=innerWidth,vh=innerHeight,dpr=Math.min(devicePixelRatio||1,2);
+  cv.width=vw*dpr;cv.height=vh*dpr;
+  const W=Math.min(vw*.99,520,(vh-130)/.9),H=W*.9,ox=(vw-W)/2,oy=(vh-H)/2;
+  const sx=W/2.3,sy=H/2.25,cy=H*.44,holeW=W*.18,holeH=W*.09;
+  const inside=(x,y)=>{const a=(x-W/2)/sx,b=1.22-y/sy;return (a*a+b*b-1)**3-a*a*b**3<=0};
+  const list=Array.from({length:199},(_,i)=>words[i%words.length]);
+  const font=z=>`800 ${z}px 'Baloo Bhaijaan 2',Tahoma`;
+  let spots,size=20;
+  for(;size>5;size-=.25){
+    g.font=font(size);
+    const widths=list.map(t=>g.measureText(t).width+size*.4);
+    spots=[];let i=0;
+    for(let y=size;y<H&&i<199;y+=size*1.35){
+      const segs=[];let st=null;
+      for(let x=0;x<=W+2;x+=2){
+        const ok=x<=W&&inside(x,y)&&!(Math.abs(x-W/2)<holeW&&Math.abs(y-cy)<holeH);
+        if(ok&&st===null)st=x;
+        if(!ok&&st!==null){segs.push([st,x-2]);st=null}
+      }
+      for(const [a,b] of segs){
+        let used=0,row=[];
+        while(i<199&&used+widths[i]<=b-a){used+=widths[i];row.push(i++)}
+        let x=a;const extra=row.length?(b-a-used)/row.length:0;
+        for(const j of row){spots.push({x:ox+x+(widths[j]+extra)/2,y:oy+y-size/2,w:widths[j]});x+=widths[j]+extra}
+      }
+    }
+    if(i===199)break;
+  }
+  const sprite=(t,z,color,glow)=>{
+    const c=document.createElement('canvas'),k=c.getContext('2d');k.font=font(z);
+    const w=k.measureText(t).width+glow*4+4,h=z*1.8+glow*4;
+    c.width=w*dpr;c.height=h*dpr;k.scale(dpr,dpr);
+    k.font=font(z);k.textAlign='center';k.textBaseline='middle';k.fillStyle=color;k.shadowColor='#ff4fa0';k.shadowBlur=glow*dpr;
+    k.fillText(t,w/2,h/2);if(glow)k.fillText(t,w/2,h/2);
+    return {c,w,h};
+  };
+  const colors=['#fff','#ffd1e6','#ffe3a3','#ffb3d6','#e9d0ff'];
+  spots.forEach((p,i)=>{
+    p.t=list[i];p.s=sprite(p.t,size,colors[i%5],0);
+    const ang=R()*7,d=Math.max(vw,vh)*(.7+R()*.4);
+    p.fx=vw/2+Math.cos(ang)*d;p.fy=vh/2+Math.sin(ang)*d;p.d=i*13+R()*250;
+  });
+  const core=sprite('أحبك',W*.13,'#fff',28);
+  const put=(s,x,y,k=1)=>g.drawImage(s.c,x-s.w*k/2,y-s.h*k/2,s.w*k,s.h*k);
+  const t0=performance.now();let swaying=false;
+  const sparks=Array.from({length:18},()=>({x:R()*vw,y:R()*vh,v:8+R()*18,r:1+R()*2}));
+  function frame(now){
+    const t=now-t0;
+    g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,vw,vh);
+    g.fillStyle='#ffd1e699';
+    for(const q of sparks){g.beginPath();g.arc(q.x,(q.y-t*q.v/1000%vh+vh)%vh,q.r,0,7);g.fill()}
+    for(const p of spots){
+      const u=Math.min(1,Math.max(0,(t-p.d)/1500));if(!u)continue;
+      const e=1-(1-u)**4;
+      g.globalAlpha=Math.min(1,u*3);
+      put(p.s,p.fx+(p.x-p.fx)*e,p.fy+(p.y-p.fy)*e,1+(1-e)*1.5);
+    }
+    g.globalAlpha=Math.min(1,t/1200);
+    const beat=1+.09*Math.pow(Math.sin(t/420),6)+.02*Math.sin(t/300);
+    put(core,vw/2,oy+cy,beat);
+    g.globalAlpha=1;
+    if(!swaying&&t>4500){swaying=true;cv.classList.add('sway')}
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  cv.onclick=e=>{
+    const p=spots.find(p=>Math.abs(e.clientX-p.x)<p.w/2+3&&Math.abs(e.clientY-p.y)<size*.8);
+    if(!p)return;
+    const el=$('pick');el.textContent=p.t;el.classList.remove('pop');el.offsetWidth;el.classList.add('pop');
+    tone(880,0,.4,.15,'sine',1320);navigator.vibrate?.(20);
+  };
+  for(let i=0;i<24;i++)tone([1047,1319,1568,2093][i%4],.2+i*.12,.35,.05);
+}
+$('yes').onclick=async()=>{
+  $('yes').onclick=null;$('no')?.remove();
+  audio();[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.7,.18,'triangle'));
+  $('ask').classList.add('gone');$('love').classList.add('on');
+  await Promise.race([document.fonts.load("800 20px 'Baloo Bhaijaan 2'"),new Promise(r=>setTimeout(r,800))]).catch(()=>{});
+  build();music();
+};
+</script>
+</body>
+</html>
